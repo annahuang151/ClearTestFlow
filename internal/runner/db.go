@@ -464,7 +464,7 @@ func (c *Ctx) dbConn(name string) (*dbConn, error) {
 	return nil, fmt.Errorf("Database connection '%s' is not defined in environment '%s'", name, store.Str(c.Env, "name"))
 }
 
-func (c *Ctx) runDB(cfg store.M) (*outcome, error) {
+func (c *Ctx) runDB(cfg store.M) (_ *outcome, retErr error) {
 	d, err := c.dbConn(store.Str(cfg, "connection"))
 	if err != nil {
 		return nil, err
@@ -483,6 +483,15 @@ func (c *Ctx) runDB(cfg store.M) (*outcome, error) {
 			return nil, err
 		}
 		q = d.tx
+		// With Database changes = commit, each step's transaction ends with the step: a failed step rolls back
+		// its own changes, so a later step (with or without a transaction) does not find it still open.
+		if store.Str(c.Settings, "dbMode") != "rollback" {
+			defer func() {
+				if retErr != nil && d.tx != nil {
+					_ = d.rollback()
+				}
+			}()
+		}
 	} else if d.tx != nil {
 		return nil, fmt.Errorf("This step runs without a transaction, but changes from earlier steps on '%s' are still in an open transaction "+
 			"(Database changes = roll back at the end). Set Database changes to commit, or run this step inside the transaction", store.Str(cfg, "connection"))
