@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>ClearTestFlow</title>
+  <rect width="256" height="256" rx="60" fill="#1f1f1d"/>
+  <path d="M84 84V132A40 40 0 0 0 124 172H172" fill="none" stroke="#fff" stroke-width="18"/>
+  <circle cx="84" cy="84" r="26" fill="#a6dd86"/>
+  <circle cx="172" cy="172" r="34" fill="#a6dd86"/>
+  <path d="M156 173l11 11 22-24" fill="none" stroke="#1f1f1d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
